@@ -9,7 +9,7 @@ import { scrollToSection } from '../../lib/scroll'
  * - Load: clip-path reveal, slow image settle, staggered masked headline.
  * - Desktop scroll (CSS sticky, not a GSAP pin): the full-bleed photo contracts into an
  *   editorial frame on the right while the stage shifts from charcoal to ivory.
- * - Mobile: load reveal + gentle parallax. Reduced motion: static final state.
+ * - Mobile: load reveal + scroll parallax/zoom of the photo, headline lifts and fades out. Reduced motion: static final state.
  */
 export function Hero({ image }: { image: SiteImage }) {
   const root = useRef<HTMLElement>(null)
@@ -54,13 +54,11 @@ export function Hero({ image }: { image: SiteImage }) {
         return () => root.current?.classList.remove('is-cinematic')
       })
 
-      // Mobile: light parallax only
+      // Mobile: the photo sinks and slowly enlarges behind the page while the headline lifts away.
       mm.add(MOTION.mobile, () => {
-        gsap.to('[data-hero-parallax]', {
-          yPercent: 12,
-          ease: 'none',
-          scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
-        })
+        const st = { trigger: root.current, start: 'top top', end: 'bottom top', scrub: 0.6 }
+        gsap.fromTo('[data-hero-parallax]', { yPercent: 0, y: 0, scale: 1 }, { yPercent: 22, y: 0, scale: 1.12, ease: 'none', scrollTrigger: st })
+        gsap.fromTo('[data-hero-content]', { y: 0, autoAlpha: 1 }, { y: -72, autoAlpha: 0.15, ease: 'none', scrollTrigger: st })
       })
 
       // GSAP now owns the intro state (or motion is reduced): release the static start state from global.css.
@@ -108,7 +106,7 @@ export function Hero({ image }: { image: SiteImage }) {
           {image.isSample && <span className="eyebrow">Ενδεικτική φωτογραφία</span>}
         </div>
 
-        <div className="page-x relative z-10 mx-auto flex h-full max-w-[var(--container-page)] flex-col justify-end pb-[clamp(2.5rem,7vh,5rem)] pt-32">
+        <div data-hero-content className="page-x relative z-10 mx-auto flex h-full max-w-[var(--container-page)] flex-col justify-end pb-[clamp(2.5rem,7vh,5rem)] pt-32">
           <p data-hero-fade data-hero-muted className="eyebrow mb-8 text-stone">
             <span className="hidden sm:inline">
               DS Architect <span aria-hidden="true" className="mx-3 inline-block h-px w-8 translate-y-[-0.25em] bg-current align-middle opacity-60" />

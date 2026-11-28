@@ -44,6 +44,32 @@ export function useEditorialReveals(scope: RefObject<HTMLElement | null>) {
           }
         })
 
+      })
+
+      // Mobile: 2D only (no tilt, no pin), but clearly felt. The photo opens from an inset while the
+      // image inside settles from a slight zoom and drifts against the scroll.
+      mm.add(MOTION.mobile, () => {
+        q('[data-reveal-figure]').forEach((fig: HTMLElement) => {
+          const clip = fig.querySelector('[data-reveal-clip]')
+          const inner = fig.querySelector('[data-reveal-inner]')
+          if (clip) {
+            gsap.fromTo(
+              clip,
+              { clipPath: 'inset(16% 10% 16% 10%)', y: 24 },
+              { clipPath: 'inset(0% 0% 0% 0%)', y: 0, ease: 'none', scrollTrigger: { trigger: fig, start: 'top 98%', end: 'top 45%', scrub: 0.6 } },
+            )
+          }
+          if (inner) {
+            gsap.fromTo(
+              inner,
+              { yPercent: -6, y: 0, scale: 1.14 },
+              { yPercent: 6, y: 0, scale: 1, ease: 'none', scrollTrigger: { trigger: fig, start: 'top bottom', end: 'bottom top', scrub: true } },
+            )
+          }
+        })
+      })
+
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
         q('[data-reveal-words]').forEach((el: HTMLElement) => {
           // Colour (not opacity) reveal: words start at a warm grey that still meets 3:1 for large text,
           // and settle on their own final colour, so the statement is legible at every scroll position.
@@ -55,24 +81,11 @@ export function useEditorialReveals(scope: RefObject<HTMLElement | null>) {
             { color: (_i: number, w: HTMLElement) => w.dataset.endColor!, stagger: 0.08, ease: 'none', scrollTrigger: { trigger: el, start: 'top 80%', end: 'bottom 45%', scrub: 1 } },
           )
         })
-      })
-
-      mm.add(MOTION.mobile, () => {
-        q('[data-reveal-clip]').forEach((clip: HTMLElement) => {
-          gsap.fromTo(
-            clip,
-            { clipPath: 'inset(8% 0% 8% 0%)' },
-            { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: clip, start: 'top 95%', end: 'top 50%', scrub: true } },
-          )
-        })
-      })
-
-      mm.add('(prefers-reduced-motion: no-preference)', () => {
         q('[data-reveal-text]').forEach((el: HTMLElement) => {
           gsap.fromTo(
             el,
             { autoAlpha: 0, y: 24 },
-            { autoAlpha: 1, y: 0, duration: 1.1, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } },
+            { autoAlpha: 1, y: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true } },
           )
         })
       })

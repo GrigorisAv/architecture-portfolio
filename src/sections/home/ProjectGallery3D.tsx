@@ -62,25 +62,6 @@ export function ProjectGallery3D({ projects, categories }: Props) {
         gsap.set(metas, { x: 0, y: 0, autoAlpha: 0, yPercent: 30 })
         gsap.set(bg, { backgroundColor: tints[0] })
 
-        // Pre-pin: the first photo drifts closer while the section scrolls into view.
-        gsap.fromTo(
-          frames[0],
-          { z: -1700, rotationY: -26, rotationX: 6, xPercent: 16, autoAlpha: 0.2 },
-          {
-            z: -620,
-            rotationY: -16,
-            rotationX: 4,
-            xPercent: 8,
-            autoAlpha: 1,
-            ease: 'none',
-            scrollTrigger: { trigger: section, start: 'top bottom', end: 'top top', scrub: 1 },
-          },
-        )
-        gsap.fromTo(metas[0], { autoAlpha: 0, yPercent: 30 }, {
-          autoAlpha: 1, yPercent: 0, ease: 'none',
-          scrollTrigger: { trigger: section, start: 'top 45%', end: 'top 5%', scrub: 1 },
-        })
-
         let active = 0
         const setActive = (i: number) => {
           if (i === active) return
@@ -94,56 +75,77 @@ export function ProjectGallery3D({ projects, categories }: Props) {
         //   i+0.05 → i+0.55  approach + straighten      i+0.62 → i+1.02  recede (faded by i+0.86)
         //   i+0.83 → i+1.05  next photo arrives          i+0.88 → i+1.08  next title arrives
         const ENTER = 0.83
-        const tl = gsap.timeline({
-          defaults: { ease: 'none' },
-          onUpdate: () => setActive(Math.min(n - 1, Math.max(0, Math.floor(tl.time() + (1 - ENTER))))),
-          scrollTrigger: {
-            trigger: section,
-            pin: q('[data-g-pin]')[0],
-            start: 'top top',
-            end: () => `+=${window.innerHeight * (n * 0.85)}`,
-            scrub: 1,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
+        // One ScrollTrigger owns every tween (pre-pin approach + pinned sequence), so no two
+        // animations ever fight over the same element (that left an old title on screen).
+        const pinDistance = () => window.innerHeight * (n * 0.85)
+        const pin = ScrollTrigger.create({
+          trigger: section,
+          pin: q('[data-g-pin]')[0],
+          start: 'top top',
+          end: () => `+=${pinDistance()}`,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
         })
-
+        const tl = gsap.timeline({ defaults: { ease: 'none' } })
+        const main = gsap.timeline({
+          defaults: { ease: 'none' },
+          onUpdate: () => setActive(Math.min(n - 1, Math.max(0, Math.floor(main.time() + (1 - ENTER))))),
+        })
         frames.forEach((frame, i) => {
           const t = i
           // 2 + 3: approach the viewer and straighten the perspective
-          tl.to(frame, { z: 0, rotationY: 0, rotationX: 0, xPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'power2.out' }, t + 0.05)
-          tl.to(images[i], { scale: 1, duration: 0.55, ease: 'power2.out' }, t + 0.05)
+          main.to(frame, { z: 0, rotationY: 0, rotationX: 0, xPercent: 0, autoAlpha: 1, duration: 0.5, ease: 'power2.out' }, t + 0.05)
+          main.to(images[i], { scale: 1, duration: 0.55, ease: 'power2.out' }, t + 0.05)
 
           if (i < n - 1) {
             // 4: recede into depth, turning the other way
             // (it exits toward the side opposite to where the next photo enters, so they never cross)
-            tl.to(frame, { z: -1300, rotationY: 22 * side(i), rotationX: -3, xPercent: 38 * side(i), duration: 0.4, ease: 'power2.in' }, t + 0.62)
-            tl.to(frame, { autoAlpha: 0, duration: 0.2, ease: 'power1.in' }, t + 0.66)
-            tl.to(metas[i], { autoAlpha: 0, yPercent: -30, duration: 0.18, ease: 'power2.in' }, t + 0.64)
+            main.to(frame, { z: -1300, rotationY: 22 * side(i), rotationX: -3, xPercent: 38 * side(i), duration: 0.4, ease: 'power2.in' }, t + 0.62)
+            main.to(frame, { autoAlpha: 0, duration: 0.2, ease: 'power1.in' }, t + 0.66)
+            main.to(metas[i], { autoAlpha: 0, yPercent: -30, duration: 0.18, ease: 'power2.in' }, t + 0.64)
             // 5: the next photo arrives on its own depth plane and side
-            tl.fromTo(
+            main.fromTo(
               frames[i + 1],
               { z: depth(i + 1), rotationY: -24 * side(i + 1), rotationX: 6, xPercent: 16 * side(i + 1), autoAlpha: 0 },
               { z: -620, rotationY: -15 * side(i + 1), rotationX: 4, xPercent: 8 * side(i + 1), autoAlpha: 1, duration: 0.22, ease: 'power1.out', immediateRender: false },
               t + ENTER,
             )
             // 6: its title arrives in sync
-            tl.fromTo(metas[i + 1], { autoAlpha: 0, yPercent: 30 }, { autoAlpha: 1, yPercent: 0, duration: 0.2, ease: 'power2.out', immediateRender: false }, t + 0.88)
+            main.fromTo(metas[i + 1], { autoAlpha: 0, yPercent: 30 }, { autoAlpha: 1, yPercent: 0, duration: 0.2, ease: 'power2.out', immediateRender: false }, t + 0.88)
             // 7: the stage takes on the next photo's tint
-            tl.to(bg, { backgroundColor: tints[i + 1], duration: 0.35, ease: 'power1.inOut' }, t + 0.7)
+            main.to(bg, { backgroundColor: tints[i + 1], duration: 0.35, ease: 'power1.inOut' }, t + 0.7)
           }
         })
-        tl.to({}, { duration: 0.15 }) // brief hold on the last project
-        if (progress) tl.fromTo(progress, { scaleX: 1 / n }, { scaleX: 1, duration: tl.duration(), ease: 'none' }, 0)
+        main.to({}, { duration: 0.15 }) // brief hold on the last project
+        if (progress) main.fromTo(progress, { scaleX: 1 / n }, { scaleX: 1, duration: main.duration(), ease: 'none' }, 0)
+
+        // Pre-pin: while the section scrolls into view (one viewport), the first photo drifts closer
+        // and its title rises in. Its length is scaled so scroll speed matches the pinned part.
+        const P = main.duration() / (n * 0.85)
+        tl.fromTo(
+          frames[0],
+          { z: -1700, rotationY: -26, rotationX: 6, xPercent: 16, autoAlpha: 0.2 },
+          { z: -620, rotationY: -16, rotationX: 4, xPercent: 8, autoAlpha: 1, duration: P },
+          0,
+        )
+        tl.fromTo(metas[0], { autoAlpha: 0, yPercent: 30 }, { autoAlpha: 1, yPercent: 0, duration: P * 0.4 }, P * 0.55)
+        tl.add(main, P)
+        ScrollTrigger.create({
+          animation: tl,
+          trigger: section,
+          start: 'top bottom',
+          end: () => `+=${window.innerHeight + pinDistance()}`,
+          scrub: 1,
+          invalidateOnRefresh: true,
+        })
 
         // Keyboard: focusing a project's link scrolls its moment into view.
-        const st = tl.scrollTrigger!
         const onFocus = (e: FocusEvent) => {
           const item = (e.target as HTMLElement).closest<HTMLElement>('[data-g-item]')
           if (!item) return
           const i = items.indexOf(item)
-          const p = Math.min(1, (i + 0.55) / tl.duration())
-          window.scrollTo({ top: st.start + (st.end - st.start) * p, behavior: 'instant' })
+          const p = Math.min(1, (i + 0.55) / main.duration())
+          window.scrollTo({ top: pin.start + (pin.end - pin.start) * p, behavior: 'instant' })
         }
         section.addEventListener('focusin', onFocus)
 
@@ -157,12 +159,31 @@ export function ProjectGallery3D({ projects, categories }: Props) {
 
       mm.add(MOTION.mobile, () => {
         const q = gsap.utils.selector(section)
-        ;(q('[data-g-frame]') as HTMLElement[]).forEach((frame) => {
-          gsap.fromTo(
-            frame,
-            { clipPath: 'inset(10% 6% 10% 6%)', y: 24 },
-            { clipPath: 'inset(0% 0% 0% 0%)', y: 0, ease: 'none', scrollTrigger: { trigger: frame, start: 'top 95%', end: 'top 50%', scrub: true } },
-          )
+        ;(q('[data-g-item]') as HTMLElement[]).forEach((item) => {
+          const frame = item.querySelector('[data-g-frame]')
+          const image = item.querySelector('[data-g-image]')
+          const meta = item.querySelector('[data-g-meta]')
+          if (frame) {
+            gsap.fromTo(
+              frame,
+              { clipPath: 'inset(18% 12% 18% 12%)', y: 24 },
+              { clipPath: 'inset(0% 0% 0% 0%)', y: 0, ease: 'none', scrollTrigger: { trigger: frame, start: 'top 98%', end: 'top 40%', scrub: 0.6 } },
+            )
+          }
+          if (image) {
+            gsap.fromTo(
+              image,
+              { scale: 1.22, yPercent: -4, y: 0 },
+              { scale: 1, yPercent: 4, y: 0, ease: 'none', scrollTrigger: { trigger: frame ?? item, start: 'top bottom', end: 'bottom top', scrub: true } },
+            )
+          }
+          if (meta) {
+            gsap.fromTo(
+              meta,
+              { autoAlpha: 0, y: 24 },
+              { autoAlpha: 1, y: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: meta, start: 'top 90%', once: true } },
+            )
+          }
         })
       })
 

@@ -154,7 +154,7 @@ From the skill's GSAP presets + UX rules, adapted:
 - Rotations ≤ 24°. Z travel ≤ 900px at `perspective: 1400px`.
 - `gsap.matchMedia()` gates everything:
   - `desktopMotion` = `(min-width: 1024px) and (prefers-reduced-motion: no-preference)` → full cinematic.
-  - `mobileMotion` = `(max-width: 1023px) and (prefers-reduced-motion: no-preference)` → light reveals only (opacity + ≤24px translate). No pin, no 3D.
+  - `mobileMotion` = `(max-width: 1023px) and (prefers-reduced-motion: no-preference)` → 2D scroll motion that is clearly felt: photo clip-path reveals (inset ≤18%) with in-frame zoom (≤1.22) and parallax, hero photo sink/zoom with the headline lifting away, word colour reveal, text rise (≤24px). No pin, no 3D rotations.
   - `reduce` → no animation. Content is rendered in its final state by CSS.
 - **Content must be complete without JS.** Animated layouts (e.g. `.is-3d`) are opt-in classes added by JS.
 - Scroll-linked text reveals animate **colour, never opacity**: start at `#8A8378` (3.36:1 on paper, passes for large text) and end at the element's own colour, so text is legible at every scroll position.

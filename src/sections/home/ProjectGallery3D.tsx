@@ -157,12 +157,31 @@ export function ProjectGallery3D({ projects, categories }: Props) {
 
       mm.add(MOTION.mobile, () => {
         const q = gsap.utils.selector(section)
-        ;(q('[data-g-frame]') as HTMLElement[]).forEach((frame) => {
-          gsap.fromTo(
-            frame,
-            { clipPath: 'inset(10% 6% 10% 6%)', y: 24 },
-            { clipPath: 'inset(0% 0% 0% 0%)', y: 0, ease: 'none', scrollTrigger: { trigger: frame, start: 'top 95%', end: 'top 50%', scrub: true } },
-          )
+        ;(q('[data-g-item]') as HTMLElement[]).forEach((item) => {
+          const frame = item.querySelector('[data-g-frame]')
+          const image = item.querySelector('[data-g-image]')
+          const meta = item.querySelector('[data-g-meta]')
+          if (frame) {
+            gsap.fromTo(
+              frame,
+              { clipPath: 'inset(18% 12% 18% 12%)', y: 24 },
+              { clipPath: 'inset(0% 0% 0% 0%)', y: 0, ease: 'none', scrollTrigger: { trigger: frame, start: 'top 98%', end: 'top 40%', scrub: 0.6 } },
+            )
+          }
+          if (image) {
+            gsap.fromTo(
+              image,
+              { scale: 1.22, yPercent: -4, y: 0 },
+              { scale: 1, yPercent: 4, y: 0, ease: 'none', scrollTrigger: { trigger: frame ?? item, start: 'top bottom', end: 'bottom top', scrub: true } },
+            )
+          }
+          if (meta) {
+            gsap.fromTo(
+              meta,
+              { autoAlpha: 0, y: 24 },
+              { autoAlpha: 1, y: 0, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: meta, start: 'top 90%', once: true } },
+            )
+          }
         })
       })
 

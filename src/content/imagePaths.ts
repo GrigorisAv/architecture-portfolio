@@ -12,6 +12,21 @@ export function variantWidths(width: number | null): number[] {
 
 export const variantPath = (base: string, width: number) => `${base}-${width}.webp`
 
+/**
+ * What a new upload produces: always every width in UPLOAD_WIDTHS (small photos are enlarged, never
+ * rejected), so the full srcset exists even where a slot stores no width. Height keeps the photo's ratio.
+ */
+export function uploadPlan(srcWidth: number, srcHeight: number) {
+  const top = UPLOAD_WIDTHS[UPLOAD_WIDTHS.length - 1]
+  const ratio = srcHeight / srcWidth
+  return {
+    width: top,
+    height: Math.round(top * ratio),
+    upscaled: srcWidth < top,
+    variants: UPLOAD_WIDTHS.map((w) => ({ width: w, height: Math.max(1, Math.round(w * ratio)) })),
+  }
+}
+
 /** Resolver for paths that never need a server: bundled photos and absolute/blob URLs. */
 export function resolveLocalPath(path: string): { src: string } | null {
   if (path.startsWith('local:')) return { src: path.slice(6) }

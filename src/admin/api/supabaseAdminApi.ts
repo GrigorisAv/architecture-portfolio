@@ -29,7 +29,7 @@ const toSession = (u: { id: string; email?: string } | null | undefined): AdminS
 async function uploadVariants(base: string, file: File) {
   const resized = await resizeImage(file)
   for (const v of resized.variants) {
-    const { error } = await sb().storage.from(MEDIA_BUCKET).upload(variantPath(base, v.width), v.blob, { contentType: 'image/webp', cacheControl: '31536000', upsert: false })
+    const { error } = await sb().storage.from(MEDIA_BUCKET).upload(variantPath(base, v.width), v.blob, { contentType: v.blob.type || 'image/webp', cacheControl: '31536000', upsert: false })
     if (error) throw new AdminError(`Το ανέβασμα απέτυχε: ${error.message}`)
   }
   return resized

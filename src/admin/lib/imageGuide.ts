@@ -58,7 +58,7 @@ export const IMAGE_SPECS = {
 const GALLERY_CYCLE = [IMAGE_SPECS.galleryWide, IMAGE_SPECS.galleryLandscape, IMAGE_SPECS.galleryPortrait]
 export const gallerySpec = (photoIndex: number): ImageSpec => GALLERY_CYCLE[photoIndex % GALLERY_CYCLE.length]
 
-export const GENERAL_RULES = 'JPG (προτείνεται), PNG, WebP ή AVIF, έως 30 MB. Μετατρέπονται αυτόματα σε WebP 800/1600/2400 px: πάνω από 2400 px πλάτος δεν προσθέτει ποιότητα.'
+export const GENERAL_RULES = 'JPG (προτείνεται), PNG, WebP ή AVIF, έως 30 MB. Κάθε φωτογραφία (και τα PNG) μετατρέπεται αυτόματα σε WebP (ή JPG όπου ο browser δεν υποστηρίζει WebP) στα 800/1600/2400 px, με τις δικές της αναλογίες· η κοπή στο κάδρο γίνεται από τη σελίδα. Πάνω από 2400 px πλάτος δεν προσθέτει ποιότητα· μικρότερες φωτογραφίες μεγεθύνονται και μπορεί να φαίνονται θολές.'
 
 /** Original pixel size of a file, before any resizing. */
 export async function readImageSize(file: File): Promise<{ width: number; height: number } | null> {
